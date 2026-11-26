@@ -160,11 +160,36 @@ async def to_code(config):
         except ImportError:
             pass  # Older ESPHome always links the waveform code
 
-    # Add library dependencies
-    cg.add_platformio_option("lib_deps", ["matthias-bs/BresserWeatherSensorReceiver@0.37.0"])
-    cg.add_platformio_option("lib_deps", ["jgromes/RadioLib@7.4.0"])
-    cg.add_platformio_option("lib_deps", ["vshymanskyy/Preferences@2.2.2"])
-    cg.add_platformio_option("lib_deps", ["bblanchon/ArduinoJson@7.4.2"])
+    # Library dependencies.
+    # NOTE: recent ESPHome versions build ESP8266 with a "native" Arduino toolchain which
+    # IGNORES platformio_options -> lib_deps (headers such as WeatherSensor.h are then
+    # "not found"). Libraries must be declared with add_library(), which works on old
+    # and new ESPHome versions.
+    cg.add_library("matthias-bs/BresserWeatherSensorReceiver", "0.37.0")
+    cg.add_library("jgromes/RadioLib", "7.4.0")
+    cg.add_library("vshymanskyy/Preferences", "2.2.2")
+    cg.add_library("bblanchon/ArduinoJson", "7.4.2")
+    # The Preferences library stores its data with LittleFS (framework-bundled library on
+    # ESP8266). Not listed in its manifest, so it must be requested explicitly.
+    cg.add_library("LittleFS", None)
+
+    # BresserWeatherSensorReceiver lists many optional libraries in its "depends=" line
+    # (MQTT, WiFiManager, web server, display...) that are only used by its examples.
+    # Ignore them so they are neither downloaded nor compiled.
+    cg.add_platformio_option(
+        "lib_ignore",
+        [
+            "MQTT",
+            "WiFiManager",
+            "ESP_DoubleResetDetector",
+            "LoRa Serialization",
+            "Adafruit SSD1306",
+            "RTClib",
+            "ESP Async TCP",
+            "Async TCP",
+            "ESP Async WebServer",
+        ],
+    )
     
     # Add build flag to ensure library dependencies are found
     cg.add_build_flag("-DUSE_CC1101")
