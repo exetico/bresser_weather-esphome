@@ -37,6 +37,7 @@ namespace esphome
             void set_rssi_sensor(sensor::Sensor *sensor) { rssi_sensor_ = sensor; }
             void set_battery_sensor(binary_sensor::BinarySensor *sensor) { battery_sensor_ = sensor; }
             void set_sensor_id_text_sensor(text_sensor::TextSensor *sensor) { sensor_id_sensor_ = sensor; }
+            void set_last_update_text_sensor(text_sensor::TextSensor *sensor) { last_update_sensor_ = sensor; }
             void set_filter_sensor_id(uint32_t filter_id)
             {
                 filter_sensor_id_ = filter_id;
@@ -59,6 +60,7 @@ namespace esphome
             sensor::Sensor *rssi_sensor_{nullptr};
             binary_sensor::BinarySensor *battery_sensor_{nullptr};
             text_sensor::TextSensor *sensor_id_sensor_{nullptr};
+            text_sensor::TextSensor *last_update_sensor_{nullptr};
         };
 
     } // namespace bresser_weather
