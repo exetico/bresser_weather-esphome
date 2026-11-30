@@ -1,5 +1,6 @@
 #include "bresser_weather.h"
 #include "esphome/core/log.h"
+#include <ctime>
 
 namespace esphome
 {
@@ -124,6 +125,23 @@ namespace esphome
                              this->ws_.sensor[i].w.light_klx,
                              this->ws_.sensor[i].rssi,
                              this->ws_.sensor[i].battery_ok ? "OK" : "Low");
+
+                    // Publish Unix timestamp (seconds) after all weather sensors
+                    if (this->last_update_sensor_ != nullptr)
+                    {
+                        std::time_t now = std::time(nullptr);
+                        if (now > 1700000000)
+                        {
+                            char ts_str[24];
+                            snprintf(ts_str, sizeof(ts_str), "%lld", static_cast<long long>(now));
+                            this->last_update_sensor_->publish_state(ts_str);
+                            ESP_LOGD(TAG, "Last update timestamp published: %s", ts_str);                        }
+                        else
+                        {
+                            ESP_LOGW(TAG, "System time not synchronized yet; skipping last_update publish");
+                        }
+                    }
+
                 }
             }
 
