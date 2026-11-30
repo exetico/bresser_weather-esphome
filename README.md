@@ -117,6 +117,8 @@ ota:
 # Bresser Weather Component
 bresser_weather:
   filter_sensor_id: 0x00001F11 # Only accept data from this sensor ID
+  last_update:
+    name: "${friendly_name} Last Packet Update"
   temperature:
     name: "${friendly_name} Temperature"
   humidity:
